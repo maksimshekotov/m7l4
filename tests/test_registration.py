@@ -1,8 +1,8 @@
 import pytest
 import sqlite3
 import os
-from registration.registration import create_db, add_user, authenticate_user, display_users
-
+from registration.registration import create_db, add_user, authenticate_user, display_users, user_choice
+    
 @pytest.fixture(scope="module")
 def setup_database():
     """Фикстура для настройки базы данных перед тестами и её очистки после."""
@@ -36,6 +36,19 @@ def test_add_new_user(setup_database, connection):
     user = cursor.fetchone()
     assert user, "Пользователь должен быть добавлен в базу данных."
 
+def test_authenticate_user():
+    assert authenticate_user("testuser", "password123")
+
+def test_authenticate_user_fail():
+    assert not authenticate_user("wronguser", "wrondpassword")
+
+def test_user_choice_1(monkeypatch):
+    monkeypatch.setattr('builtins.input', lambda _: '1')
+    assert user_choice() == '1'
+
+def test_user_choice_2(monkeypatch):
+    monkeypatch.setattr('builtins.input', lambda _: '2')
+    assert user_choice() == '2'
 # Возможные варианты тестов:
 """
 Тест добавления пользователя с существующим логином.
